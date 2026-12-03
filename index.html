@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cazar ceros: errores, Taylor y raíces | Métodos Numéricos, Unidad 1</title>
+  <meta name="description" content="Libro interactivo de la Unidad 1 de Métodos Numéricos: errores y punto flotante, series de Taylor, bisección, falsa posición, Newton-Raphson y secante, fractal de Newton, casos reales (TIR, Colebrook, paracaidista) y tutor con IA.">
+  <meta property="og:title" content="Cazar ceros: un libro interactivo de métodos numéricos">
+  <meta property="og:description" content="Errores, Taylor y métodos para encontrar raíces, explicados en una pizarra que se mueve.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#16302B">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#errores">Saltar al primer capítulo</a>
+  <header class="mast">
+    <img class="logo" src="assets/logo-uc.png" alt="Universidad Continental" width="176" height="56">
+    <div class="course"><b>Métodos Numéricos</b><span>Unidad 1: Fundamentos numéricos, errores, aproximaciones y raíces</span></div>
+    <div class="teacher"><b>Ms. Jeanett Chipana Soto</b><span>Docente universitario</span></div>
+  </header>
+
+  <section class="hero" id="inicio">
+    <div class="hero-copy">
+      <p class="kicker">Un libro interactivo para la pizarra y el celular</p>
+      <h1>Cazar ceros</h1>
+      <p class="hero-sub">Casi ninguna ecuación de ingeniería se puede despejar a mano. Aquí verás cómo una computadora encuentra la x que hace f(x) = 0, cuánto se puede equivocar, y cómo elegir el método correcto para un puente, un circuito o una inversión.</p>
+      <a class="btn" href="#errores">Empezar por el capítulo 1</a>
+    </div>
+    <canvas id="chalk" aria-label="Animación: el método de Newton dibujado con tiza, tangentes que se acercan a la raíz"></canvas>
+  </section>
+
+  <div class="book">
+    <nav class="rail" aria-label="Capítulos">
+      <a href="#errores"><i>1</i>El error</a>
+      <a href="#taylor"><i>2</i>Taylor</a>
+      <a href="#cerrados"><i>3</i>Encerrar la raíz</a>
+      <a href="#abiertos"><i>4</i>Seguir la tangente</a>
+      <a href="#carrera"><i>5</i>La carrera</a>
+      <a href="#fractal"><i>6</i>Cuando Newton falla</a>
+      <a href="#casos"><i>7</i>Decidir de verdad</a>
+      <a href="#quiz"><i>8</i>Pon a prueba tu criterio</a>
+      <a href="#tutor"><i>IA</i>Profe Raíz</a>
+    </nav>
+
+    <main>
+      <section class="chapter" id="errores">
+        <header class="ch-head"><span class="ch-n">1</span><div><h2>El error: nada es exacto</h2>
+          <p class="lede">Antes de buscar raíces hay que saber cuánto confiar en un número. La computadora guarda 16 cifras y redondea todo lo demás; los métodos cortan series infinitas. Ambas cosas dejan un error que hay que medir.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="taylor">
+        <header class="ch-head"><span class="ch-n">2</span><div><h2>Taylor: aproximar con polinomios</h2>
+          <p class="lede">Las calculadoras no saben qué es eˣ o sen x: suman polinomios. La serie de Taylor explica cómo, cuánto error deja cortarla y cómo un error en los datos se propaga al resultado.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="cerrados">
+        <header class="ch-head"><span class="ch-n">3</span><div><h2>Encerrar la raíz: bisección y falsa posición</h2>
+          <p class="lede">Si f(a) y f(b) tienen signos opuestos, entre a y b hay una raíz. Los métodos cerrados achican ese intervalo hasta atraparla: son lentos, pero nunca fallan.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="abiertos">
+        <header class="ch-head"><span class="ch-n">4</span><div><h2>Seguir la tangente: Newton-Raphson y secante</h2>
+          <p class="lede">Los métodos abiertos parten de un solo punto y usan la pendiente para saltar hacia la raíz. Cuando funcionan son rapidísimos; cuando no, se pierden.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="carrera">
+        <header class="ch-head"><span class="ch-n">5</span><div><h2>La carrera: ¿qué método gana?</h2>
+          <p class="lede">Los cuatro métodos resuelven la misma ecuación a la vez. Gana quien llega primero a 12 cifras correctas, pero mira también cuánto le costó a cada uno.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="fractal">
+        <header class="ch-head"><span class="ch-n">6</span><div><h2>Cuando Newton falla</h2>
+          <p class="lede">La convergencia depende del punto de partida. Para ver cuánto, se aplica Newton desde cada punto del plano complejo: el resultado es un fractal.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="casos">
+        <header class="ch-head"><span class="ch-n">7</span><div><h2>Decidir de verdad</h2>
+          <p class="lede">Tres problemas reales, uno por carrera, donde encontrar una raíz es el paso previo a una decisión: invertir o no, qué tubería instalar, qué arrastre necesita un traje.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="quiz">
+        <header class="ch-head"><span class="ch-n">8</span><div><h2>Pon a prueba tu criterio</h2>
+          <p class="lede">Siete situaciones. En cada una, elige el método o la explicación correcta.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <section class="chapter" id="tutor">
+        <header class="ch-head"><span class="ch-n ia">IA</span><div><h2>Pregúntale a Profe Raíz</h2>
+          <p class="lede">Un tutor con inteligencia artificial que conoce lo que hiciste en cada capítulo y te explica con tus propios números.</p></div></header>
+        <div data-mount></div>
+      </section>
+
+      <footer class="foot">
+        <p>Libro interactivo de Métodos Numéricos, Unidad 1. Universidad Continental, 2026. Docente: Ms. Jeanett Chipana Soto.</p>
+        <p>Basado en Chapra y Canale, <i>Métodos numéricos para ingenieros</i> (8.ª ed.), y Arévalo, Bernal y Posada, <i>Métodos numéricos con Python</i>. Todos los cálculos se hacen en tu navegador.</p>
+      </footer>
+    </main>
+  </div>
+  <noscript><p class="note">Este libro interactivo necesita JavaScript.</p></noscript>
+</body>
+</html>
