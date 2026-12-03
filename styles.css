@@ -242,3 +242,5 @@ table.data caption { caption-side: bottom; text-align: left; padding-top: 8px; c
 .small-print { font-size: .8rem; margin: 10px 0 0; }
 .msg details.sol { margin-top: 8px; background: var(--deep); border: 1px dashed rgba(244, 211, 94, .5); border-radius: 8px; padding: 6px 10px; }
 .msg details.sol summary { cursor: pointer; font-weight: 700; color: var(--yellow); }
+.msg.ai { border-left: 3px solid var(--mint); }
+.ai-tag { color: var(--mint); }

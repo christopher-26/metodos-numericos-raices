@@ -22,7 +22,7 @@ const KB = [
   { default: true, keys: [], text: 'Puedo explicarte el **error** y el punto flotante, las **series de Taylor**, **bisección**, **falsa posición**, **Newton-Raphson**, **secante**, el **orden de convergencia**, por qué **Newton falla** y las aplicaciones (**TIR, Colebrook, paracaidista**). También puedo **ponerte un ejercicio** o **explicarte lo último que hiciste** en el simulador. Prueba: «¿cuándo conviene bisección en vez de Newton?».' },
 ];
 
-const AI_SYSTEM = 'Eres Profe Raíz, tutor de Métodos Numéricos (Unidad 1: errores, series de Taylor, bisección, falsa posición, Newton-Raphson y secante) para estudiantes de ingeniería de la Universidad Continental, en Perú. Responde SIEMPRE en español, claro y breve (máximo 150 palabras), con la intuición antes que la fórmula. Usa la REFERENCIA DEL CURSO como fuente principal y no inventes datos. Escribe la matemática con símbolos simples, sin LaTeX.';
+const AI_SYSTEM = 'Eres Profe Raíz, tutor de Métodos Numéricos (Unidad 1: errores, series de Taylor, bisección, falsa posición, Newton-Raphson y secante) para estudiantes de ingeniería de la Universidad Continental, en Perú. Responde SIEMPRE en español, claro y breve (máximo 90 palabras, sin repetir la referencia), con la intuición antes que la fórmula. Usa la REFERENCIA DEL CURSO como fuente principal y no inventes datos. Escribe la matemática con símbolos simples, sin LaTeX.';
 
 const MODULE_KEYS = { errores: 'error', taylor: 'taylor', cerrados: 'biseccion', abiertos: 'newton', carrera: 'convergencia', fractal: 'fractal', casos: 'tir', quiz: 'convergencia' };
 
@@ -110,26 +110,30 @@ export function initTutor(root) {
       }, 450);
       return;
     }
-    const ctx = Object.entries(getContext()).map(([k, v]) => `- ${k}: ${v}`).join('\n') || '- (sin resultados todavía)';
+    // 1) Si el curso tiene una explicación para esta pregunta, sale al instante.
+    const refs = references(q, KB, 1);
+    let aiOut = out;
+    if (refs) {
+      await new Promise((r) => setTimeout(r, 350));
+      out.classList.remove('pending');
+      await new Promise((r) => typeInto(p, md(instant, esc), r));
+      aiOut = bubble('assistant ai', 'La IA de tu dispositivo está escribiendo…');
+      aiOut.classList.add('pending');
+    }
+    // 2) La IA del dispositivo escribe su propia respuesta, corta, con el curso y tus resultados como referencia.
+    const ap = aiOut.querySelector('p');
+    const ctx = Object.entries(getContext()).slice(-2).map(([k, v]) => `- ${k}: ${v}`).join('\n') || '- (sin resultados todavía)';
     const messages = [
       { role: 'system', content: AI_SYSTEM },
-      ...history.slice(-4),
-      { role: 'user', content: `REFERENCIA DEL CURSO:
-${references(q, KB) || 'No hay referencia específica.'}
-
-RESULTADOS DEL ESTUDIANTE EN EL SIMULADOR:
-${ctx}
-
-PREGUNTA: ${q}` },
+      ...history.slice(-2),
+      { role: 'user', content: `REFERENCIA DEL CURSO:\n${refs || 'No hay referencia específica.'}\n\nRESULTADOS DEL ESTUDIANTE:\n${ctx}\n\nPREGUNTA: ${q}` },
     ];
     try {
-      const text = await localAI.chat(messages, (t) => { out.classList.remove('pending'); p.innerHTML = md(t, esc); chat.scrollTop = chat.scrollHeight; });
+      const text = await localAI.chat(messages, (t) => { aiOut.classList.remove('pending'); ap.innerHTML = `<b class="ai-tag">IA en tu dispositivo:</b> ${md(t, esc)}`; chat.scrollTop = chat.scrollHeight; });
       history.push({ role: 'user', content: q }, { role: 'assistant', content: text });
-      const refs = references(q, KB, 1);
-      if (refs) p.insertAdjacentHTML('afterend', `<details class="sol"><summary>Ver la explicación verificada del curso</summary>${md(refs, esc)}</details>`);
     } catch {
-      out.classList.remove('pending');
-      p.innerHTML = md(instant, esc);
+      aiOut.classList.remove('pending');
+      if (refs) aiOut.remove(); else ap.innerHTML = md(instant, esc);
     }
     busy = false;
   }
