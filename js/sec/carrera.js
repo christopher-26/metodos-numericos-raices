@@ -136,5 +136,5 @@ export function initCarrera(root) {
 
   el('[data-go]').addEventListener('click', race);
   onFn(() => { if (root.dataset.ready) compute(); });
-  return { show() { root.dataset.ready = '1'; compute(); setTimeout(race, 500); } };
+  return { show() { root.dataset.ready = '1'; compute(); }, race };
 }

@@ -17,23 +17,28 @@ const INITS = {
 };
 const mods = {};
 
-function ensure(id) {
-  const host = $(`#${id} [data-mount]`);
-  if (!host || !INITS[id]) return;
-  try {
-    if (!mods[id]) mods[id] = INITS[id](host);
-    mods[id].show?.();
-  } catch (err) {
+const guard = (id, fn) => {
+  try { fn(); } catch (err) {
     console.error(err);
-    host.insertAdjacentHTML('afterbegin', `<p class="note bad">Este capítulo tuvo un error: ${err.message}</p>`);
+    $(`#${id} [data-mount]`)?.insertAdjacentHTML('afterbegin', `<p class="note bad">Este capítulo tuvo un error: ${err.message}</p>`);
   }
-}
+};
 
-// Inicializa al acercarse a la pantalla
-const io = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting && !mods[e.target.id]) ensure(e.target.id); });
-}, { rootMargin: '300px 0px' });
-$$('.chapter').forEach((s) => io.observe(s));
+// Todos los capítulos se construyen y dibujan al cargar, uno tras otro, para que la página
+// no cambie de alto después y los enlaces del menú lleven exactamente al capítulo.
+Object.keys(INITS).forEach((id) => guard(id, () => { mods[id] = INITS[id]($(`#${id} [data-mount]`)); }));
+(async () => {
+  for (const id of Object.keys(INITS)) {
+    guard(id, () => mods[id]?.show?.());
+    await new Promise((r) => setTimeout(r, 40));
+  }
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})();
+// La carrera arranca sola la primera vez que se ve
+let raced = false;
+new IntersectionObserver((entries) => {
+  if (!raced && entries.some((e) => e.isIntersecting) && mods.carrera?.race) { raced = true; setTimeout(() => mods.carrera.race(), 400); }
+}, { threshold: 0.3 }).observe($('#carrera .track') || $('#carrera'));
 
 // Riel: marca el capítulo visible
 const links = $$('.rail a');
