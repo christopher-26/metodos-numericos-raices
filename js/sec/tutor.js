@@ -1,6 +1,6 @@
-// Profe Raíz: responde al instante, sin clave, sin registro y sin internet.
+// Profe Raíz: responde al instante con las explicaciones del curso y, si se activa, con una IA que corre en el navegador (sin clave ni costo).
 import { $, $$, esc, getContext } from '../ui.js';
-import { reply, md, typeInto } from '../freeai.js';
+import { reply, md, typeInto, localAI, references, mountLocalAI } from '../freeai.js';
 import { newton, bisection, npv, fmt } from '../num.js';
 
 const KB = [
@@ -21,6 +21,8 @@ const KB = [
   { id: 'carreras', keys: ['carrera', 'sirve', 'para que', 'vida real', 'aplica', 'ingenieria'], text: 'Encontrar raíces aparece en todas las carreras:\n\n- **Civil:** factor de fricción (Colebrook), profundidad normal en canales (Manning), deflexión de vigas.\n- **Sistemas:** algoritmos de optimización, gráficos 3D (intersección de rayos), aprendizaje automático.\n- **Empresarial:** TIR, punto de equilibrio no lineal, tasas de interés de un crédito.' },
   { default: true, keys: [], text: 'Puedo explicarte el **error** y el punto flotante, las **series de Taylor**, **bisección**, **falsa posición**, **Newton-Raphson**, **secante**, el **orden de convergencia**, por qué **Newton falla** y las aplicaciones (**TIR, Colebrook, paracaidista**). También puedo **ponerte un ejercicio** o **explicarte lo último que hiciste** en el simulador. Prueba: «¿cuándo conviene bisección en vez de Newton?».' },
 ];
+
+const AI_SYSTEM = 'Eres Profe Raíz, tutor de Métodos Numéricos (Unidad 1: errores, series de Taylor, bisección, falsa posición, Newton-Raphson y secante) para estudiantes de ingeniería de la Universidad Continental, en Perú. Responde SIEMPRE en español, claro y breve (máximo 150 palabras), con la intuición antes que la fórmula. Usa la REFERENCIA DEL CURSO como fuente principal y no inventes datos. Escribe la matemática con símbolos simples, sin LaTeX.';
 
 const MODULE_KEYS = { errores: 'error', taylor: 'taylor', cerrados: 'biseccion', abiertos: 'newton', carrera: 'convergencia', fractal: 'fractal', casos: 'tir', quiz: 'convergencia' };
 
@@ -71,6 +73,7 @@ export function initTutor(root) {
         <button type="button" class="chip">¿Qué significa tener 4 cifras significativas correctas?</button>
         <button type="button" class="chip">¿Para qué sirve esto en mi carrera?</button>
       </div>
+      <div data-localai></div>
       <form class="ask" data-ask>
         <textarea data-q rows="2" placeholder="Escribe tu pregunta…" aria-label="Pregunta para el tutor"></textarea>
         <button class="btn" type="submit" data-send>Preguntar</button>
@@ -88,19 +91,49 @@ export function initTutor(root) {
     chat.scrollTop = chat.scrollHeight;
     return d;
   };
-  function ask(q) {
+  const aiReady = mountLocalAI(el('[data-localai]'));
+  const history = [];
+  async function ask(q) {
     if (busy || !q.trim()) return;
     busy = true;
     bubble('user', esc(q));
     const out = bubble('assistant', 'Pensando…');
     out.classList.add('pending');
-    const text = reply(q, { kb: KB, context: getContext(), moduleKeys: MODULE_KEYS, exercise });
-    setTimeout(() => {
+    const p = out.querySelector('p');
+    const instant = reply(q, { kb: KB, context: getContext(), moduleKeys: MODULE_KEYS, exercise });
+    const n = q.toLowerCase();
+    const useAI = aiReady() && !/(ejercicio|practicar|practica|reto)/.test(n);
+    if (!useAI) {
+      setTimeout(() => {
+        out.classList.remove('pending');
+        typeInto(p, md(instant, esc), () => { busy = false; chat.scrollTop = chat.scrollHeight; });
+      }, 450);
+      return;
+    }
+    const ctx = Object.entries(getContext()).map(([k, v]) => `- ${k}: ${v}`).join('\n') || '- (sin resultados todavía)';
+    const messages = [
+      { role: 'system', content: AI_SYSTEM },
+      ...history.slice(-4),
+      { role: 'user', content: `REFERENCIA DEL CURSO:
+${references(q, KB) || 'No hay referencia específica.'}
+
+RESULTADOS DEL ESTUDIANTE EN EL SIMULADOR:
+${ctx}
+
+PREGUNTA: ${q}` },
+    ];
+    try {
+      const text = await localAI.chat(messages, (t) => { out.classList.remove('pending'); p.innerHTML = md(t, esc); chat.scrollTop = chat.scrollHeight; });
+      history.push({ role: 'user', content: q }, { role: 'assistant', content: text });
+      const refs = references(q, KB, 1);
+      if (refs) p.insertAdjacentHTML('afterend', `<details class="sol"><summary>Ver la explicación verificada del curso</summary>${md(refs, esc)}</details>`);
+    } catch {
       out.classList.remove('pending');
-      const p = out.querySelector('p');
-      typeInto(p, md(text, esc), () => { busy = false; chat.scrollTop = chat.scrollHeight; });
-    }, 450);
+      p.innerHTML = md(instant, esc);
+    }
+    busy = false;
   }
+
   el('[data-ask]').addEventListener('submit', (e) => { e.preventDefault(); const q = el('[data-q]').value; el('[data-q]').value = ''; ask(q); });
   el('[data-q]').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el('[data-ask]').requestSubmit(); } });
   $$('.chip', root).forEach((c) => c.addEventListener('click', () => ask(c.textContent)));
